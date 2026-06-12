@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ágora Contigo - Prototipo Avanzado</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        agora: {
+                            blue: '#3b66f5',
+                            bluePastel: '#D6E4FF',
+                            green: '#2d8a4e',
+                            greenPastel: '#E1F7E7',
+                            yellow: '#d97706',
+                            yellowPastel: '#FEF3C7',
+                            pink: '#db2777',
+                            pinkPastel: '#FCE7F3',
+                            purple: '#7c3aed',
+                            purplePastel: '#ede9fe'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .pulse-green {
+            animation: pulse-green-anim 2s infinite;
+        }
+        @keyframes pulse-green-anim {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.6; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-800 font-sans min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Top Global bar -->
+    <header class="bg-slate-800 border-b border-slate-700 text-white py-3.5 px-6 flex flex-col md:flex-row justify-between items-center shadow-lg gap-4 shrink-0">
+        <div class="flex items-center gap-3">
+            <span class="text-2xl">🛡️</span>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight">Ágora Contigo</h1>
+                <p class="text-xs text-blue-300 font-semibold uppercase tracking-wider">Junior Achievement - Prototipo de Alta Fidelidad</p>
+            </div>
+        </div>
+
+        <!-- Mode Selectors for Pitch and Testing -->
+        <div class="flex flex-wrap gap-2 items-center">
+            <button onclick="toggleViewMode('testing')" id="btn-mode-testing" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold border border-blue-500/20 transition flex items-center gap-1.5">
+                <span>📱💻</span> Ver Modo Test (Lado a Lado)
+            </button>
+            <button onclick="toggleViewMode('student-only')" id="btn-mode-student" class="bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs px-3 py-1.5 rounded-lg font-bold border border-slate-600 transition flex items-center gap-1.5">
+                <span>📱</span> Solo Celular
+            </button>
+            <button onclick="toggleViewMode('tutor-only')" id="btn-mode-tutor" class="bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs px-3 py-1.5 rounded-lg font-bold border border-slate-600 transition flex items-center gap-1.5">
+                <span>👩‍🏫</span> Solo Panel Tutor
+            </button>
+            <button onclick="openGasModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5">
+                <span>📊</span> Conectar a Google Sheets
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 w-full max-w-7xl mx-auto p-4 md:p-6 flex flex-col lg:flex-row gap-6 items-center lg:items-stretch justify-center">
+        
+        <!-- LEFT: Smartphone Simulation Area -->
+        <div id="student-viewport" class="w-full max-w-[380px] shrink-0 flex flex-col items-center transition-all duration-300">
+            <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <span>📱</span> Interfaz del Alumno (Simulador)
+            </div>
+
+            <!-- Physical Phone Mockup Shell -->
+            <div class="relative w-full max-w-[365px] h-[720px] bg-slate-950 rounded-[48px] p-3 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] border-4 border-slate-700">
+                <div class="absolute top-0 left-0 w-full h-full rounded-[44px] pointer-events-none bg-gradient-to-tr from-white/0 via-white/5 to-white/10 z-50"></div>
+                
+                <!-- Dynamic Island -->
+                <div class="absolute top-4 left-1/2 -translate-x-1/2 w-28 h-5 bg-slate-950 rounded-full z-50 flex items-center justify-center border border-slate-800">
+                    <div class="w-2 h-2 bg-neutral-900 rounded-full"></div>
+                </div>
+
+                <!-- Internal Phone Screen Content -->
+                <div class="w-full h-full bg-slate-100 rounded-[36px] overflow-hidden relative flex flex-col pt-7 pb-3">
+                    
+                    <!-- Phone Status Bar -->
+                    <div class="px-5 py-1 flex justify-between items-center text-slate-800 text-xs font-bold absolute top-0 left-0 right-0 z-40 bg-slate-100/85 backdrop-blur-md">
+                        <span id="phone-clock">9:41</span>
+                        <div class="flex items-center gap-1">
+                            <span>📶</span>
+                            <span class="text-[10px]">98%</span>
+                            <span>🔋</span>
+                        </div>
+                    </div>
+
+                    <!-- Inner App Controller Screens -->
+                    <div class="flex-1 overflow-y-auto custom-scroll flex flex-col pt-3">
+
+                        <!-- SCREEN A: LOGIN & ROLE SELECTOR -->
+                        <div id="screen-login" class="mobile-screen flex flex-col justify-between h-full p-5">
+                            <div class="my-auto flex flex-col items-center">
+                                <div class="w-20 h-20 bg-gradient-to-tr from-blue-100 to-indigo-100 rounded-3xl flex items-center justify-center mb-5 shadow-sm">
+                                    <span class="text-4xl">🛡️</span>
+                                </div>
+                                <h2 class="text-xl font-extrabold text-slate-900 text-center">Bienvenido a <br><span class="text-agora-blue text-2xl">Ágora Contigo</span></h2>
+                                <p class="text-slate-500 mt-2 text-center text-xs px-4">
+                                    Un canal escolar seguro, confidencial y rápido para el Colegio Ágora Chanchamayo.
+                                </p>
+
+                                <div class="w-full mt-6 space-y-3">
+                                    <div>
+                                        <label class="block text-slate-600 text-xs font-bold mb-1 ml-1">Tu nombre (opcional):</label>
+                                        <input type="text" id="input-student-name" placeholder="Ej. Lucía Martínez" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-blue-500 shadow-sm transition">
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button onclick="loginAsStudent(false)" class="flex-1 py-3 bg-agora-blue hover:bg-blue-600 text-white font-bold rounded-xl text-xs shadow-md transition">
+                                            Ingresar Alumno
+                                        </button>
+                                        <button onclick="loginAsStudent(true)" class="flex-1 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs transition">
+                                            Entrar como Invitado
+                                        </button>
+                                    </div>
+                                    <div class="pt-4 border-t border-slate-200">
+                                        <label class="block text-slate-500 text-[10px] font-bold mb-1 ml-1 uppercase text-center">Acceso Especialista/Tutor</label>
+                                        <div class="flex gap-1">
+                                            <input type="password" id="input-tutor-pass" placeholder="Código de Tutor" class="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-[11px] focus:outline-none focus:border-purple-500 shadow-sm">
+                                            <button onclick="loginAsTutorFromPhone()" class="bg-agora-purple hover:bg-purple-600 text-white font-bold px-3 py-2 rounded-xl text-[11px] transition">
+                                                Acceder
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-400 text-center mt-4">Demo de Convivencia Escolar Protegida</p>
+                        </div>
+
+                        <!-- SCREEN B: STUDENT PORTAL (HOME) -->
+                        <div id="screen-home" class="mobile-screen hidden flex flex-col justify-between h-full p-5">
+                            <div>
+                                <div class="flex justify-between items-center mb-4">
+                                    <div>
+                                        <p class="text-[10px] text-slate-500 font-semibold" id="student-welcome-badge">¡Hola!</p>
+                                        <h3 class="text-lg font-extrabold text-slate-950">¿Qué necesitas hoy?</h3>
+                                    </div>
+                                    <button onclick="logoutMobile()" class="text-xs text-red-500 bg-red-50 hover:bg-red-100 px-2 py-1 rounded-lg font-semibold border border-red-100 transition">
+                                        Salir
+                                    </button>
+                                </div>
+                                <div class="bg-blue-50/80 p-3 rounded-xl border border-blue-100 text-[11px] text-blue-900 leading-relaxed mb-4 flex items-start gap-2">
+                                    <span>💡</span>
+                                    <span>Cualquier acción que elijas es totalmente privada. Tu tutor escolar está en línea para protegerte.</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 flex-1 flex flex-col justify-center">
+                                <!-- Report Module -->
+                                <button onclick="startReportProcess()" class="w-full py-3.5 px-4 bg-agora-bluePastel hover:bg-blue-200 text-blue-950 font-bold rounded-2xl border border-blue-200 flex items-center justify-between group transition">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xl bg-white p-2 rounded-xl">🚨</span>
+                                        <div class="text-left">
+                                            <p class="font-extrabold text-xs">Reportar Situación</p>
+                                            <p class="text-[10px] text-blue-800/85 font-normal">Envía una alerta de convivencia</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-sm group-hover:translate-x-1 transition">➡️</span>
+                                </button>
+
+                                <!-- AI Chatbot Helper -->
+                                <button onclick="openAiChat()" class="w-full py-3.5 px-4 bg-purple-100 hover:bg-purple-200 text-purple-950 font-bold rounded-2xl border border-purple-200 flex items-center justify-between group transition">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xl bg-white p-2 rounded-xl">🤖</span>
+                                        <div class="text-left">
+                                            <p class="font-extrabold text-xs">Hablar con IA (AgoraBot)</p>
+                                            <p class="text-[10px] text-purple-800/85 font-normal">Soporte y guía interactiva 24/7</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-sm group-hover:translate-x-1 transition">➡️</span>
+                                </button>
+
+                                <!-- Speak with Specialist -->
+                                <button onclick="openTutorChat()" class="w-full py-3.5 px-4 bg-agora-greenPastel hover:bg-green-200 text-green-950 font-bold rounded-2xl border border-green-200 flex items-center justify-between group transition">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xl bg-white p-2 rounded-xl">💬</span>
+                                        <div class="text-left">
+                                            <p class="font-extrabold text-xs">Hablar con Tutor Escolar</p>
+                                            <p class="text-[10px] text-green-800/85 font-normal">Canal directo privado</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-sm group-hover:translate-x-1 transition">➡️</span>
+                                </button>
+
+                                <!-- Resources Button -->
+                                <button onclick="goToMobileScreen('screen-mobile-resources')" class="w-full py-3.5 px-4 bg-agora-yellowPastel hover:bg-yellow-200 text-yellow-950 font-bold rounded-2xl border border-yellow-200 flex items-center justify-between group transition">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xl bg-white p-2 rounded-xl">📚</span>
+                                        <div class="text-left">
+                                            <p class="font-extrabold text-xs">Recursos y Consejos</p>
+                                            <p class="text-[10px] text-yellow-800/85 font-normal">Aprende qué hacer contra el acoso</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-sm group-hover:translate-x-1 transition">➡️</span>
+                                </button>
+
+                                <!-- Tracking System -->
+                                <button onclick="goToMobileScreen('screen-mobile-tracking')" class="w-full py-3.5 px-4 bg-agora-pinkPastel hover:bg-pink-200 text-pink-950 font-bold rounded-2xl border border-pink-200 flex items-center justify-between group transition">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xl bg-white p-2 rounded-xl">📈</span>
+                                        <div class="text-left">
+                                            <p class="font-extrabold text-xs">Seguimiento de mis reportes</p>
+                                            <p class="text-[10px] text-pink-800/85 font-normal">Monitorea la resolución del caso</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-sm group-hover:translate-x-1 transition">➡️</span>
+                                </button>
+                            </div>
+
+                            <button onclick="triggerQuickImOk()" class="w-full py-2.5 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl shadow-sm hover:bg-slate-50 transition mt-4 text-xs flex items-center justify-center gap-1.5">
+                                <span>😊</span> ¡Hoy me siento seguro y bien!
+                            </button>
+                        </div>
+
+                        <!-- SCREEN C: REPORT PROCESS - STEP 1 (INCIDENT) -->
+                        <div id="screen-step1" class="mobile-screen hidden flex flex-col justify-between h-full p-5">
+                            <div>
+                                <div class="flex items-center gap-2 mb-3">
+                                    <button onclick="goToMobileScreen('screen-home')" class="text-slate-500 hover:text-slate-800 text-xs font-semibold">⬅️ Volver</button>
+                                    <div class="h-1 flex-1 bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-agora-blue w-1/3"></div>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-slate-500">Paso 1/3</span>
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 mb-1">¿Qué ocurrió?</h3>
+                                <p class="text-xs text-slate-500 mb-4">Elige la situación para iniciar el apoyo.</p>
+                                
+                                <div class="space-y-2">
+                                    <label class="flex items-center justify-between p-3 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition relative">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="text-lg">😓</span>
+                                            <span class="text-xs font-semibold text-slate-800">Me molestaron o agredieron</span>
+                                        </div>
+                                        <input type="radio" name="mobile_report_type" value="Me molestaron / Agredieron" class="h-4 w-4 text-agora-blue">
+                                    </label>
+
+                                    <label class="flex items-center justify-between p-3 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition relative">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="text-lg">👁️</span>
+                                            <span class="text-xs font-semibold text-slate-800">Vi que molestaron a alguien</span>
+                                        </div>
+                                        <input type="radio" name="mobile_report_type" value="Testigo de agresión" class="h-4 w-4 text-agora-blue">
+                                    </label>
+
+                                    <label class="flex items-center justify-between p-3 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition relative">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="text-lg">🚪</span>
+                                            <span class="text-xs font-semibold text-slate-800">Me excluyeron de un grupo</span>
+                                        </div>
+                                        <input type="radio" name="mobile_report_type" value="Exclusión social" class="h-4 w-4 text-agora-blue">
+                                    </label>
+
+                                    <label class="flex items-center justify-between p-3 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition relative">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="text-lg">⚠️</span>
+                                            <span class="text-xs font-semibold text-slate-800">Me amenazaron o intimidaron</span>
+                                        </div>
+                                        <input type="radio" name="mobile_report_type" value="Amenaza o Intimidación" class="h-4 w-4 text-agora-blue">
+                                    </label>
+
+                                    <label class="flex items-center justify-between p-3 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition relative">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="text-lg">📝</span>
+                                            <span class="text-xs font-semibold text-slate-800">Otra situación escolar</span>
+                                        </div>
+                                        <input type="radio" name="mobile_report_type" value="Otro caso" class="h-4 w-4 text-agora-blue">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button onclick="validateMobileStep1()" class="w-full py-3 bg-agora-blue hover:bg-blue-600 text-white font-bold rounded-xl shadow-md mt-4 text-xs transition">
+                                Continuar ➡️
+                            </button>
+                        </div>
+
+                        <!-- SCREEN D: REPORT PROCESS - STEP 2 (CONFIDENTIALITY) -->
+                        <div id="screen-step2" class="mobile-screen hidden flex flex-col justify-between h-full p-5">
+                            <div>
+                                <div class="flex items-center gap-2 mb-3">
+                                    <button onclick="goToMobileScreen('screen-step1')" class="text-slate-500 hover:text-slate-800 text-xs font-semibold">⬅️ Volver</button>
+                                    <div class="h-1 flex-1 bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-agora-blue w-2/3"></div>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-slate-500">Paso 2/3</span>
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 mb-1">¿Cómo deseas enviar el reporte?</h3>
+                                <p class="text-xs text-slate-500 mb-4">Elige el grado de privacidad con el que te sientas más cómodo.</p>
+                                
+                                <div class="space-y-3">
+                                    <label class="block p-4 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition relative">
+                                        <div class="flex items-start gap-3">
+                                            <span class="text-xl">🔒</span>
+                                            <div class="pr-6">
+                                                <h4 class="font-bold text-slate-900 text-xs">De forma confidencial</h4>
+                                                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Tu tutor sabrá quién eres para ayudarte, pero ningún compañero o profesor sabrá de tu reporte.</p>
+                                            </div>
+                                            <input type="radio" name="mobile_confidentiality" value="Confidencial (Tutor autorizado)" class="absolute right-3 top-4 h-4 w-4 text-agora-blue">
+                                        </div>
+                                    </label>
+
+                                    <label class="block p-4 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition relative">
+                                        <div class="flex items-start gap-3">
+                                            <span class="text-xl">👤</span>
+                                            <div class="pr-6">
+                                                <h4 class="font-bold text-slate-900 text-xs">Registrar mi nombre</h4>
+                                                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Se adjuntará tu nombre y datos del perfil para agilizar el contacto y recibir apoyo de inmediato.</p>
+                                            </div>
+                                            <input type="radio" name="mobile_confidentiality" value="Identidad Abierta" class="absolute right-3 top-4 h-4 w-4 text-agora-blue">
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button onclick="validateMobileStep2()" class="w-full py-3 bg-agora-blue hover:bg-blue-600 text-white font-bold rounded-xl shadow-md mt-4 text-xs transition">
+                                Continuar ➡️
+                            </button>
+                        </div>
+
+                        <!-- SCREEN E: REPORT PROCESS - STEP 3 (EMOTION) -->
+                        <div id="screen-step3" class="mobile-screen hidden flex flex-col justify-between h-full p-5">
+                            <div>
+                                <div class="flex items-center gap-2 mb-3">
+                                    <button onclick="goToMobileScreen('screen-step2')" class="text-slate-500 hover:text-slate-800 text-xs font-semibold">⬅️ Volver</button>
+                                    <div class="h-1 flex-1 bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="h-full bg-agora-blue w-full"></div>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-slate-500">Paso 3/3</span>
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 mb-1">¿Cómo te sientes hoy?</h3>
+                                <p class="text-xs text-slate-500 mb-4">Esta información ayuda a priorizar los casos de urgencia.</p>
+                                
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="flex flex-col items-center justify-center p-3 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition text-center relative">
+                                        <span class="text-2xl mb-1">🟢</span>
+                                        <span class="text-[11px] font-bold text-slate-800">Tranquilo/a</span>
+                                        <input type="radio" name="mobile_emotion" value="Tranquilo" class="absolute top-2 right-2 h-3.5 w-3.5 text-agora-blue">
+                                    </label>
+
+                                    <label class="flex flex-col items-center justify-center p-3 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition text-center relative">
+                                        <span class="text-2xl mb-1">🟡</span>
+                                        <span class="text-[11px] font-bold text-slate-800">Preocupado/a</span>
+                                        <input type="radio" name="mobile_emotion" value="Preocupado" class="absolute top-2 right-2 h-3.5 w-3.5 text-agora-blue">
+                                    </label>
+
+                                    <label class="flex flex-col items-center justify-center p-3 bg-white rounded-xl border-2 border-slate-200 hover:border-blue-400 cursor-pointer transition text-center relative">
+                                        <span class="text-2xl mb-1">🟠</span>
+                                        <span class="text-[11px] font-bold text-slate-800">Con miedo</span>
+                                        <input type="radio" name="mobile_emotion" value="Con Miedo" class="absolute top-2 right-2 h-3.5 w-3.5 text-agora-blue">
+                                    </label>
+
+                                    <label class="flex flex-col items-center justify-center p-3 bg-white rounded-xl border-2 border-red-200 hover:border-red-400 cursor-pointer transition text-center relative">
+                                        <span class="text-2xl mb-1">🔴</span>
+                                        <span class="text-[11px] font-bold text-red-700">Urgente</span>
+                                        <input type="radio" name="mobile_emotion" value="Ayuda Urgente" class="absolute top-2 right-2 h-3.5 w-3.5 text-red-500">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button onclick="submitMobileReport()" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-md mt-4 text-xs transition">
+                                Enviar Reporte Seguro 📩
+                            </button>
+                        </div>
+
+                        <!-- SCREEN F: REPORT CONFIRMATION -->
+                        <div id="screen-mobile-confirmation" class="mobile-screen hidden flex flex-col justify-between h-full p-5 text-center">
+                            <div class="my-auto">
+                                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                                    <span class="text-3xl">💜</span>
+                                </div>
+                                <h3 class="text-lg font-extrabold text-slate-900">Gracias por tu valentía</h3>
+                                <p class="text-xs text-slate-600 mt-2 px-3 leading-relaxed">
+                                    Tu reporte fue enviado. El tutor o psicólogo ha sido notificado al correo y a su panel.
+                                </p>
+                                
+                                <div class="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-[11px] leading-relaxed">
+                                    "No estás solo/a. El silencio se convierte en confianza y la burla en empatía."
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <button onclick="goToMobileScreen('screen-home')" class="w-full py-2.5 bg-agora-blue hover:bg-blue-600 text-white font-bold rounded-xl text-xs shadow-sm transition">
+                                    Ir al Menú Principal 🏠
+                                </button>
+                                <button onclick="goToMobileScreen('screen-mobile-resources')" class="w-full py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs transition">
+                                    Ver biblioteca de recursos 📚
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SCREEN G: AI CHATBOT (AGORABOT) -->
+                        <div id="screen-mobile-ai-chat" class="mobile-screen hidden flex flex-col justify-between h-full relative">
+                            <!-- Bot Header -->
+                            <div class="bg-white border-b border-slate-100 px-4 py-2 flex items-center justify-between shadow-sm">
+                                <div class="flex items-center gap-2">
+                                    <button onclick="goToMobileScreen('screen-home')" class="text-slate-500 text-xs font-semibold">⬅️</button>
+                                    <div class="relative">
+                                        <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-lg">🤖</div>
+                                        <span class="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-400 border border-white"></span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-extrabold text-[11px] text-slate-950">AgoraBot - IA de Apoyo</h4>
+                                        <p class="text-[9px] text-emerald-600 font-semibold flex items-center gap-0.5">
+                                            <span class="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-ping"></span> Activo 24/7
+                                        </p>
+                                    </div>
+                                </div>
+                                <span class="bg-purple-100 text-purple-800 text-[9px] px-2 py-0.5 rounded-full font-bold">Confidencial</span>
+                            </div>
+
+                            <!-- Messages Area -->
+                            <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 custom-scroll bg-slate-50/50">
+                                <div class="flex gap-2">
+                                    <div class="w-6 h-6 shrink-0 bg-purple-100 rounded-full flex items-center justify-center text-xs">🤖</div>
+                                    <div class="bg-white p-2.5 rounded-xl rounded-tl-none shadow-sm text-[11px] text-slate-800 max-w-[80%] leading-relaxed">
+                                        ¡Hola! Soy AgoraBot, tu compañero virtual. Estoy aquí para escucharte y darte consejos útiles sin juzgarte en absoluto. ¿De qué te gustaría hablar hoy? Cuéntame cómo te sientes.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Input Bar -->
+                            <div class="p-2 bg-white border-t border-slate-100 flex gap-1.5 items-center">
+                                <input type="text" id="ai-chat-input" placeholder="Pregúntame algo, ej: 'me molestan'..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-purple-500">
+                                <button onclick="sendAiMessage()" class="w-8 h-8 bg-agora-purple text-white rounded-full flex items-center justify-center shadow hover:bg-purple-700 transition shrink-0 text-sm">
+                                    ➡️
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SCREEN H: PRIVATE TUTOR CHAT (SIMULATED DUAL-CHANNEL) -->
+                        <div id="screen-mobile-tutor-chat" class="mobile-screen hidden flex flex-col justify-between h-full relative">
+                            <!-- Tutor Header -->
+                            <div class="bg-white border-b border-slate-100 px-4 py-2 flex items-center justify-between shadow-sm">
+                                <div class="flex items-center gap-2">
+                                    <button onclick="goToMobileScreen('screen-home')" class="text-slate-500 text-xs font-semibold">⬅️</button>
+                                    <div class="relative">
+                                        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-lg">👩‍🏫</div>
+                                        <span class="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-400 border border-white"></span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-extrabold text-[11px] text-slate-950">Tutor de Convivencia</h4>
+                                        <p class="text-[9px] text-slate-500">Canal directo protegido</p>
+                                    </div>
+                                </div>
+                                <span class="bg-emerald-100 text-emerald-800 text-[9px] px-2 py-0.5 rounded-full font-bold">Privado</span>
+                            </div>
+
+                            <!-- Chat Messages Panel -->
+                            <div id="tutor-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 custom-scroll bg-slate-50/50">
+                                <div class="flex gap-2">
+                                    <div class="w-6 h-6 shrink-0 bg-green-100 rounded-full flex items-center justify-center text-xs">👩‍🏫</div>
+                                    <div class="bg-white p-2.5 rounded-xl rounded-tl-none shadow-sm text-[11px] text-slate-800 max-w-[80%] leading-relaxed">
+                                        Hola. Gracias por conectarte a este canal. Este espacio está coordinado directamente con la oficina de convivencia escolar. Cuéntame con tranquilidad, estoy aquí para apoyarte.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chat Input Bar -->
+                            <div class="p-2 bg-white border-t border-slate-100 flex gap-1.5 items-center">
+                                <input type="text" id="tutor-chat-input" placeholder="Escribe tu mensaje privado..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-green-500">
+                                <button onclick="sendTutorChatMessage()" class="w-8 h-8 bg-agora-green text-white rounded-full flex items-center justify-center shadow hover:bg-emerald-700 transition shrink-0 text-sm">
+                                    ➡️
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SCREEN I: MOBILE RESOURCES LIBRARY -->
+                        <div id="screen-mobile-resources" class="mobile-screen hidden flex flex-col justify-between h-full p-5">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <button onclick="goToMobileScreen('screen-home')" class="text-slate-500 hover:text-slate-800 text-xs font-semibold">⬅️ Volver</button>
+                                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Biblioteca</span>
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 mb-1">Consejos prácticos</h3>
+                                <p class="text-xs text-slate-500 mb-4">Guía rápida de soporte emocional y de acción.</p>
+
+                                <div class="space-y-2.5 max-h-[440px] overflow-y-auto custom-scroll pr-1">
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex gap-2.5">
+                                        <span class="text-xl">🫁</span>
+                                        <div>
+                                            <h4 class="font-bold text-[11px] text-slate-950">Respira y busca seguridad</h4>
+                                            <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">Mantén la calma y aléjate de los focos de agresión física o verbal.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex gap-2.5">
+                                        <span class="text-xl">🗣️</span>
+                                        <div>
+                                            <h4 class="font-bold text-[11px] text-slate-950">Comunícaselo a un adulto</h4>
+                                            <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">No guardes el problema. Hablar con tus padres o docentes frena el abuso.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex gap-2.5">
+                                        <span class="text-xl">📸</span>
+                                        <div>
+                                            <h4 class="font-bold text-[11px] text-slate-950">Registra capturas y evidencia</h4>
+                                            <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">Si recibes mensajes intimidantes en redes, toma capturas; son pruebas válidas.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex gap-2.5">
+                                        <span class="text-xl">💪</span>
+                                        <div>
+                                            <h4 class="font-bold text-[11px] text-slate-950">Pedir ayuda te fortalece</h4>
+                                            <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">Denunciar el bullying no te hace débil. Protege tu bienestar escolar.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="goToMobileScreen('screen-home')" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs mt-3 transition">
+                                Entendido 🏠
+                            </button>
+                        </div>
+
+                        <!-- SCREEN J: STUDENT TRACKING VIEW -->
+                        <div id="screen-mobile-tracking" class="mobile-screen hidden flex flex-col justify-between h-full p-5">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <button onclick="goToMobileScreen('screen-home')" class="text-slate-500 hover:text-slate-800 text-xs font-semibold">⬅️ Volver</button>
+                                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Historial</span>
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 mb-1">Mis Alertas de Convivencia</h3>
+                                <p class="text-xs text-slate-500 mb-4">Sigue en tiempo real cómo avanza tu caso.</p>
+
+                                <div class="space-y-3" id="student-tracking-list">
+                                    <!-- Empty state placeholder -->
+                                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
+                                        <span class="text-2xl">📭</span>
+                                        <p class="font-bold text-[11px] text-slate-700 mt-2">No has registrado reportes en esta sesión.</p>
+                                        <p class="text-[9px] text-slate-400 mt-0.5">Crea uno desde la pantalla principal para verlo en vivo.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="goToMobileScreen('screen-home')" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs mt-3 transition">
+                                Menú Principal 🏠
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Live Tutor Specialist Control Panel Dashboard -->
+        <div id="tutor-viewport" class="flex-1 w-full bg-slate-800 rounded-3xl p-5 border border-slate-700 shadow-xl flex flex-col justify-between self-stretch text-white min-h-[500px] transition-all duration-300">
+            <div>
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-700 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-purple-500 text-white text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Módulo del Especialista</span>
+                            <span class="bg-emerald-500/10 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full font-semibold border border-emerald-500/20 flex items-center gap-1">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse-green"></span>
+                                Monitoreo Escolar Activo
+                            </span>
+                        </div>
+                        <h2 class="text-xl font-black mt-1">Bandeja de Entrada de Convivencia 👩‍🏫</h2>
+                        <p class="text-slate-400 text-xs mt-0.5">Control central para procesar denuncias y enviar planes de apoyo instantáneos.</p>
+                    </div>
+                    <div class="bg-slate-900/50 p-2 rounded-xl border border-slate-700 text-right shrink-0">
+                        <span class="text-[10px] text-slate-400 font-bold block">TOTAL RECIBIDO:</span>
+                        <p id="tutor-counter-badge" class="text-base font-black text-blue-400">0 Alertas Activas</p>
+                    </div>
+                </div>
+
+                <!-- Live Notification Log & Database simulation -->
+                <div id="no-tutor-reports-box" class="bg-slate-900/50 border border-dashed border-slate-700 p-8 rounded-xl text-center flex flex-col items-center justify-center">
+                    <span class="text-3xl mb-2 animate-bounce">📥</span>
+                    <h4 class="font-bold text-xs text-slate-300">Esperando transmisiones estudiantiles...</h4>
+                    <p class="text-[11px] text-slate-500 mt-1 max-w-sm">Completa el formulario de reporte seguro en la app de la izquierda. El sistema enviará una notificación con prioridad emocional de inmediato.</p>
+                </div>
+
+                <!-- Dynamic Real-time Report List container -->
+                <div id="tutor-alerts-container" class="space-y-3 hidden max-h-[360px] overflow-y-auto custom-scroll pr-1">
+                    <!-- Inserted dynamically on submission -->
+                </div>
+            </div>
+
+            <!-- Direct Chat integration directly in Tutor panel -->
+            <div id="tutor-chat-box" class="mt-4 p-4 bg-slate-950 border border-slate-700/80 rounded-xl space-y-3 hidden">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">💬</span>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-200" id="tutor-chat-title">Chat Directo con Alumno</h4>
+                            <p class="text-[9px] text-slate-500">Canal de atención confidencial</p>
+                        </div>
+                    </div>
+                    <button onclick="closeTutorDirectChat()" class="text-xs text-slate-400 hover:text-white">✕ Cerrar</button>
+                </div>
+                
+                <div id="tutor-panel-chat-messages" class="h-32 overflow-y-auto custom-scroll space-y-2 p-2 bg-slate-900 rounded-lg text-xs">
+                    <!-- Synced chat stream -->
+                </div>
+
+                <div class="flex gap-1">
+                    <input type="text" id="tutor-panel-chat-input" placeholder="Escribe la respuesta oficial de la escuela..." class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-green-500">
+                    <button onclick="sendTutorPanelChatMessage()" class="bg-agora-green hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition">
+                        Responder
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pitch Guidelines and Team Footer inside specialist view -->
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-700/60 mt-4 flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+                <div class="text-left">
+                    <h5 class="font-bold text-blue-400">💡 Tip de Negocios para JA:</h5>
+                    <p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">
+                        Este prototipo de alta fidelidad demuestra viabilidad técnica. Al conectarlo con Google Sheets y triggers de correo electrónico, se valida un producto mínimo viable listo para implementar.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-1 justify-center max-w-[45%] text-[9px] border-t md:border-t-0 md:border-l border-slate-800 pt-2 md:pt-0 md:pl-3">
+                    <span class="text-slate-500 font-bold block w-full text-center uppercase">Equipo Ágora:</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Manuel</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Danae</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Celso</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Amadeo</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Aniela</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Micaela</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Valentino</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Camilo</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Adriano</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Valerie</span>
+                    <span class="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400 font-semibold">Belén</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL: GOOGLE APPS SCRIPT CODE PROVIDER -->
+    <div id="gas-modal" class="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4 hidden backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-2xl w-full p-5 flex flex-col justify-between max-h-[90vh] shadow-2xl">
+            <div>
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <span class="bg-emerald-500 text-slate-950 text-[9px] px-2 py-0.5 rounded-full font-bold uppercase">Base de Datos &amp; Correo Electrónico</span>
+                        <h3 class="text-lg font-bold text-white mt-1">Código Base de Google Apps Script 🚀</h3>
+                    </div>
+                    <button onclick="closeGasModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+                </div>
+                <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                    Sigue estos pasos para lograr conexión real con Google Sheets y recibir alertas automatizadas a tu bandeja de correo:
+                    <br><strong>1.</strong> Crea una nueva hoja de Google Sheets. <strong>2.</strong> Ve a Extenciones > Apps Script. <strong>3.</strong> Pega este código y dale a Desplegar como Aplicación Web.
+                </p>
+
+                <!-- Script code inside preformatted text block -->
+                <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 max-h-[320px] overflow-y-auto custom-scroll">
+                    <pre class="text-[10px] text-emerald-400 font-mono leading-relaxed" id="gas-script-block">
+/* CÓDIGO GOOGLE APPS SCRIPT - ÁGORA CONTIGO */
+
+function doPost(e) {
+  try {
+    // 1. Obtener la hoja activa
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    
+    // 2. Extraer datos enviados por el prototipo
+    var data = JSON.parse(e.postData.contents);
+    
+    // 3. Registrar los datos en Google Sheets
+    sheet.appendRow([
+      new Date(),
+      data.id,
+      data.student || "Invitado (Anónimo)",
+      data.issue,
+      data.confidentiality,
+      data.emotion,
+      "Enviado 📤"
+    ]);
+    
+    // 4. ENVÍO DE CORREO AUTOMATIZADO AL TUTOR
+    var tutorEmail = "tutor.convivencia@tudominio.edu.pe"; // MODIFICAR CON TU CORREO
+    var emailSubject = "🚨 ALERTA CONVIVENCIA ESCOLAR - ÁGORA CONTIGO " + data.id;
+    var emailBody = "Estimado Tutor Escolar,\n\n" +
+                    "Se ha recibido un nuevo reporte confidencial desde el prototipo estudiantil.\n\n" +
+                    "Código de Reporte: " + data.id + "\n" +
+                    "Alumno: " + (data.student || "Invitado (Anónimo)") + "\n" +
+                    "Situación Reportada: " + data.issue + "\n" +
+                    "Confidencialidad: " + data.confidentiality + "\n" +
+                    "Nivel de Impacto Emocional: " + data.emotion + "\n\n" +
+                    "Por favor, ingrese de inmediato al panel de administración para tomar medidas de apoyo escolar.\n\n" +
+                    "Atentamente,\n" +
+                    "Equipo Ágora Contigo";
+                    
+    MailApp.sendEmail(tutorEmail, emailSubject, emailBody);
+    
+    return ContentService.createTextOutput(JSON.stringify({ "status": "success", "message": "Fila insertada y correo enviado con éxito" }))
+      .setMimeType(ContentService.MimeType.JSON);
+      
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({ "status": "error", "message": error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+                    </pre>
+                </div>
+            </div>
+
+            <!-- Modal footer actions -->
+            <div class="mt-4 flex gap-2 justify-end">
+                <button onclick="copyGasScript()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs rounded-xl transition">
+                    Copiar Código 📋
+                </button>
+                <button onclick="closeGasModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI TOAST CONTAINER FOR FEEDBACK NOTIFICATIONS -->
+    <div id="toast-container" class="fixed bottom-6 right-6 space-y-3 z-50 pointer-events-none"></div>
+
+    <script>
+        // App Core State Engine
+        let activeStudent = {
+            name: "Invitado",
+            isGuest: true
+        };
+
+        let mobileReportForm = {
+            issue: null,
+            confidentiality: null,
+            emotion: null
+        };
+
+        // Real-time tracking memory array
+        let incidentDatabase = [];
+
+        // Active chat pointers for direct integration
+        let currentActiveTutorChatId = null;
+
+        // Custom Simulated Clock function
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const clockEl = document.getElementById('phone-clock');
+            if (clockEl) {
+                clockEl.innerText = `${hours}:${minutes}`;
+            }
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // View Mode Switcher for presentation flexibility
+        function toggleViewMode(mode) {
+            const studentViewport = document.getElementById('student-viewport');
+            const tutorViewport = document.getElementById('tutor-viewport');
+            
+            // Reset active styles
+            document.getElementById('btn-mode-testing').className = "bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs px-3 py-1.5 rounded-lg font-bold border border-slate-600 transition flex items-center gap-1.5";
+            document.getElementById('btn-mode-student').className = "bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs px-3 py-1.5 rounded-lg font-bold border border-slate-600 transition flex items-center gap-1.5";
+            document.getElementById('btn-mode-tutor').className = "bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs px-3 py-1.5 rounded-lg font-bold border border-slate-600 transition flex items-center gap-1.5";
+
+            if (mode === 'testing') {
+                studentViewport.classList.remove('hidden');
+                tutorViewport.classList.remove('hidden');
+                studentViewport.style.maxWidth = "380px";
+                document.getElementById('btn-mode-testing').className = "bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold border border-blue-500/20 transition flex items-center gap-1.5";
+            } else if (mode === 'student-only') {
+                studentViewport.classList.remove('hidden');
+                tutorViewport.classList.add('hidden');
+                studentViewport.style.maxWidth = "100%";
+                document.getElementById('btn-mode-student').className = "bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold border border-blue-500/20 transition flex items-center gap-1.5";
+            } else if (mode === 'tutor-only') {
+                studentViewport.classList.add('hidden');
+                tutorViewport.classList.remove('hidden');
+                document.getElementById('btn-mode-tutor').className = "bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold border border-blue-500/20 transition flex items-center gap-1.5";
+            }
+        }
+
+        // Custom non-blocking Toast feedback utility
+        function triggerToast(title, msg, severity = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl border text-xs max-w-sm pointer-events-auto transition-all duration-300 transform translate-y-10 opacity-0 flex gap-3 items-start`;
+            
+            let bgClass = 'bg-blue-50 text-blue-900 border-blue-200';
+            let icon = '💡';
+
+            if (severity === 'success') {
+                bgClass = 'bg-emerald-50 text-emerald-900 border-emerald-200';
+                icon = '✅';
+            } else if (severity === 'error') {
+                bgClass = 'bg-red-50 text-red-950 border-red-200';
+                icon = '🚨';
+            } else if (severity === 'warning') {
+                bgClass = 'bg-amber-50 text-amber-950 border-amber-200';
+                icon = '⚠️';
+            }
+
+            toast.className += ` ${bgClass}`;
+            toast.innerHTML = `
+                <span class="text-base">${icon}</span>
+                <div>
+                    <h5 class="font-extrabold">${title}</h5>
+                    <p class="text-slate-600 mt-0.5 leading-relaxed">${msg}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        // Dynamic interactive styling logic for radio selector cards
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.mobile-screen label');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) {
+                        const siblingRadios = document.querySelectorAll(`input[name="${radio.name}"]`);
+                        siblingRadios.forEach(sib => {
+                            const sibCard = sib.closest('label');
+                            if (sibCard) {
+                                sibCard.classList.remove('border-agora-blue', 'bg-blue-50/50', 'border-red-400', 'bg-red-50/50');
+                            }
+                            sib.checked = false;
+                        });
+
+                        radio.checked = true;
+                        if (radio.value === 'Ayuda Urgente') {
+                            this.classList.add('border-red-400', 'bg-red-50/50');
+                        } else {
+                            this.classList.add('border-agora-blue', 'bg-blue-50/50');
+                        }
+                    }
+                });
+            });
+        });
+
+        // Login System Flow
+        function loginAsStudent(asGuest) {
+            const nameInput = document.getElementById('input-student-name').value.trim();
+            if (!asGuest && nameInput === "") {
+                triggerToast("Completa tus datos", "Escribe tu nombre para iniciar de forma personalizada, o presiona 'Entrar como Invitado'.", "warning");
+                return;
+            }
+
+            if (asGuest) {
+                activeStudent.name = "Invitado Anónimo";
+                activeStudent.isGuest = true;
+                document.getElementById('student-welcome-badge').innerText = "¡Hola, Invitado!";
+            } else {
+                activeStudent.name = nameInput;
+                activeStudent.isGuest = false;
+                document.getElementById('student-welcome-badge').innerText = `¡Hola, ${nameInput}!`;
+            }
+
+            triggerToast(`Acceso Exitoso`, `Has ingresado a la plataforma protegida de Ágora.`, "success");
+            goToMobileScreen('screen-home');
+        }
+
+        function loginAsTutorFromPhone() {
+            const code = document.getElementById('input-tutor-pass').value.trim();
+            if (code === "tutor123") {
+                triggerToast("Bienvenido Tutor", "Acceso concedido al panel del especialista.", "success");
+                toggleViewMode('tutor-only');
+                document.getElementById('input-tutor-pass').value = "";
+            } else {
+                triggerToast("Error de Acceso", "Código de seguridad de tutor incorrecto.", "error");
+            }
+        }
+
+        function logoutMobile() {
+            activeStudent.name = "Invitado";
+            activeStudent.isGuest = true;
+            document.getElementById('input-student-name').value = "";
+            triggerToast("Sesión Cerrada", "Has salido del portal estudiantil de forma segura.", "info");
+            goToMobileScreen('screen-login');
+        }
+
+        // Screen Navigation handler for smartphone simulation
+        function goToMobileScreen(screenId) {
+            const screens = document.querySelectorAll('.mobile-screen');
+            screens.forEach(screen => screen.classList.add('hidden'));
+
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+        }
+
+        // Trigger Estoy Bien visual booster
+        function triggerQuickImOk() {
+            triggerToast("¡Qué gran noticia! 🌟", "Nos alegra mucho que hoy sea un día positivo. ¡Sigue contagiando empatía!", "success");
+        }
+
+        // Report Process Step-by-Step validation
+        function startReportProcess() {
+            // Clean former selections
+            document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+            document.querySelectorAll('.mobile-screen label').forEach(label => label.classList.remove('border-agora-blue', 'bg-blue-50/50', 'border-red-400', 'bg-red-50/50'));
+            
+            mobileReportForm = { issue: null, confidentiality: null, emotion: null };
+            goToMobileScreen('screen-step1');
+        }
+
+        function validateMobileStep1() {
+            const activeSel = document.querySelector('input[name="mobile_report_type"]:checked');
+            if (!activeSel) {
+                triggerToast("Falta información", "Selecciona el incidente que mejor describa la situación actual.", "warning");
+                return;
+            }
+            mobileReportForm.issue = activeSel.value;
+            goToMobileScreen('screen-step2');
+        }
+
+        function validateMobileStep2() {
+            const activeSel = document.querySelector('input[name="mobile_confidentiality"]:checked');
+            if (!activeSel) {
+                triggerToast("Falta de Privacidad", "Selecciona tu grado de privacidad preferido para continuar.", "warning");
+                return;
+            }
+            mobileReportForm.confidentiality = activeSel.value;
+            goToMobileScreen('screen-step3');
+        }
+
+        // Submit the final student report to databases
+        function submitMobileReport() {
+            const activeSel = document.querySelector('input[name="mobile_emotion"]:checked');
+            if (!activeSel) {
+                triggerToast("Estado de Ánimo", "Por favor, selecciona cómo te sientes para ayudarnos a brindarte la prioridad correcta.", "warning");
+                return;
+            }
+            mobileReportForm.emotion = activeSel.value;
+
+            // Generate structured report entry
+            const randomCode = 'AC-' + Math.floor(1000 + Math.random() * 9000);
+            const reportTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const newCase = {
+                id: randomCode,
+                time: reportTime,
+                student: activeStudent.isGuest ? "Invitado Anónimo" : activeStudent.name,
+                issue: mobileReportForm.issue,
+                confidentiality: mobileReportForm.confidentiality,
+                emotion: mobileReportForm.emotion,
+                status: 'Enviado 📤',
+                statusClass: 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+            };
+
+            // Save inside tracking storage
+            incidentDatabase.unshift(newCase);
+
+            // Trigger real-time cross-screen synchronization
+            syncStudentCaseTrackingView();
+            syncTutorControlPanelDashboard(newCase);
+
+            // Navigate to Success
+            goToMobileScreen('screen-mobile-confirmation');
+            triggerToast("Reporte Enviado", "La alerta fue procesada. El especialista ha sido notificado al instante.", "success");
+        }
+
+        // Sync and render Student status tracking logs
+        function syncStudentCaseTrackingView() {
+            const box = document.getElementById('student-tracking-list');
+            if (incidentDatabase.length === 0) {
+                box.innerHTML = `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
+                        <span class="text-2xl">📭</span>
+                        <p class="font-bold text-[11px] text-slate-700 mt-2">No has registrado reportes en esta sesión.</p>
+                        <p class="text-[9px] text-slate-400 mt-0.5">Crea uno desde la pantalla principal para verlo en vivo.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = incidentDatabase.map(item => {
+                let badgeStyle = 'bg-blue-100 text-blue-800';
+                if (item.emotion === 'Ayuda Urgente') badgeStyle = 'bg-red-100 text-red-800 font-bold animate-pulse';
+                else if (item.emotion === 'Con Miedo') badgeStyle = 'bg-orange-100 text-orange-800';
+
+                return `
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2 relative overflow-hidden text-xs">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-extrabold text-slate-800 text-[10px]">${item.id}</span>
+                                    <span class="text-[9px] text-slate-400">${item.time}</span>
+                                </div>
+                                <h4 class="font-extrabold text-[11px] text-slate-950 mt-1">${item.issue}</h4>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded-full font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                ${item.status}
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[9px] font-bold">
+                            <span class="px-2 py-0.5 rounded ${badgeStyle}">Emoción: ${item.emotion}</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">${item.confidentiality}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Sync and update Specialist Tutor Dashboard View
+        function syncTutorControlPanelDashboard(item) {
+            const noReportsBox = document.getElementById('no-tutor-reports-box');
+            const alertContainer = document.getElementById('tutor-alerts-container');
+            const counter = document.getElementById('tutor-counter-badge');
+
+            noReportsBox.classList.add('hidden');
+            alertContainer.classList.remove('hidden');
+
+            const itemCard = document.createElement('div');
+            itemCard.id = `tutor-item-card-${item.id}`;
+            itemCard.className = "bg-slate-900 border border-slate-700/80 p-4 rounded-xl space-y-3 hover:border-blue-400 transition";
+
+            let emotionalAlertStyle = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+            if (item.emotion === 'Ayuda Urgente') emotionalAlertStyle = 'bg-red-500/10 text-red-400 border-red-500/20 animate-pulse';
+            else if (item.emotion === 'Con Miedo') emotionalAlertStyle = 'bg-orange-500/10 text-orange-400 border-orange-500/20';
+
+            itemCard.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-blue-400">${item.id}</span>
+                            <span class="text-[10px] text-slate-500">${item.time}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-white mt-1">${item.issue}</h4>
+                    </div>
+                    <span id="tutor-badge-status-${item.id}" class="text-[10px] px-2 py-0.5 rounded-full font-bold ${item.statusClass} border">
+                        ${item.status}
+                    </span>
+                </div>
+                
+                <div class="flex flex-wrap gap-2 text-[9px] font-bold pt-2 border-t border-slate-800">
+                    <span class="px-2 py-0.5 rounded border ${emotionalAlertStyle}">
+                        Ánimo: ${item.emotion}
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                        Privacidad: ${item.confidentiality}
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                        Alumno: ${item.student}
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-2 justify-end">
+                    <button onclick="startTutorDirectChatWith('${item.id}', '${item.student}')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold rounded-lg text-xs transition flex items-center gap-1">
+                        💬 Abrir Chat
+                    </button>
+                    <button onclick="updateTutorCaseStatus('${item.id}', 'Atendido 🔬', 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold rounded-lg text-xs transition">
+                        Atender
+                    </button>
+                    <button onclick="updateTutorCaseStatus('${item.id}', 'Resuelto ✅', 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition">
+                        Resolver
+                    </button>
+                </div>
+            `;
+
+            alertContainer.prepend(itemCard);
+            counter.innerText = `${alertContainer.childElementCount} Alertas Activas`;
+        }
+
+        // Action workflow to change status inside Tutor Control Panel
+        function updateTutorCaseStatus(id, newStatus, classStyle) {
+            const badge = document.getElementById(`tutor-badge-status-${id}`);
+            if (badge) {
+                badge.innerText = newStatus;
+                badge.className = `text-[10px] px-2 py-0.5 rounded-full font-bold ${classStyle} border`;
+            }
+
+            // Sync back to student's record state
+            const matchedObj = incidentDatabase.find(item => item.id === id);
+            if (matchedObj) {
+                matchedObj.status = newStatus;
+                matchedObj.statusClass = classStyle;
+                syncStudentCaseTrackingView();
+                triggerToast("Estado Actualizado", `El reporte ${id} ha cambiado de estado a: "${newStatus}"`, "success");
+            }
+        }
+
+        // Simulated AI Bot conversation flow
+        function openAiChat() {
+            goToMobileScreen('screen-mobile-ai-chat');
+            setTimeout(() => {
+                const box = document.getElementById('ai-chat-messages');
+                box.scrollTop = box.scrollHeight;
+            }, 100);
+        }
+
+        function sendAiMessage() {
+            const input = document.getElementById('ai-chat-input');
+            const container = document.getElementById('ai-chat-messages');
+            const text = input.value.trim();
+            if (text === '') return;
+
+            input.value = '';
+
+            // Render Student User Bubble
+            const studentBubble = document.createElement('div');
+            studentBubble.className = "flex justify-end gap-2";
+            studentBubble.innerHTML = `
+                <div class="bg-agora-purple text-white p-2.5 rounded-xl rounded-tr-none shadow-sm text-[11px] max-w-[80%] leading-relaxed">
+                    ${text}
+                </div>
+            `;
+            container.appendChild(studentBubble);
+            container.scrollTop = container.scrollHeight;
+
+            // Simple rules engine simulating natural language processing for secondary schoolers
+            setTimeout(() => {
+                let cleanText = text.toLowerCase();
+                let aiResponse = "Gracias por compartir esto conmigo. Estoy aquí para acompañarte de forma segura. ¿Te gustaría que busquemos juntos formas de reportar esto a tu tutor?";
+
+                if (cleanText.includes("miedo") || cleanText.includes("urgente") || cleanText.includes("asustado")) {
+                    aiResponse = "Lamento mucho que sientas miedo. En este momento, te recomiendo respirar hondo e ir a un lugar seguro. Si es muy grave, presiona de inmediato el botón 'Reportar Situación' en el menú principal.";
+                } else if (cleanText.includes("insultan") || cleanText.includes("burla") || cleanText.includes("apodos") || cleanText.includes("molestan")) {
+                    aiResponse = "Nadie tiene derecho a tratarte mal ni a ponerte apodos. Recuerda guardar capturas de pantalla si esto ocurre por mensajes. ¿Has considerado enviarle una alerta a tu tutor desde aquí? Es totalmente confidencial.";
+                } else if (cleanText.includes("excluyen") || cleanText.includes("grupo") || cleanText.includes("solo") || cleanText.includes("sola")) {
+                    aiResponse = "La exclusión escolar lastima mucho, pero no estás solo/a. El tutor puede intervenir de forma amigable para integrar dinámicas de respeto en el aula. ¿Deseas hacer un reporte rápido?";
+                } else if (cleanText.includes("gracias") || cleanText.includes("bien")) {
+                    aiResponse = "¡Me alegra poder ayudarte! Recuerda que puedes escribirme cuando quieras. Ágora Contigo está siempre activa para cuidarte.";
+                }
+
+                const aiBubble = document.createElement('div');
+                aiBubble.className = "flex gap-2";
+                aiBubble.innerHTML = `
+                    <div class="w-6 h-6 shrink-0 bg-purple-100 rounded-full flex items-center justify-center text-xs">🤖</div>
+                    <div class="bg-white p-2.5 rounded-xl rounded-tl-none shadow-sm text-[11px] text-slate-800 max-w-[80%] leading-relaxed">
+                        ${aiResponse}
+                    </div>
+                `;
+                container.appendChild(aiBubble);
+                container.scrollTop = container.scrollHeight;
+                
+                triggerToast("AgoraBot responde", "Nueva orientación de soporte emocional activa.", "info");
+            }, 1200);
+        }
+
+        // Handle Enter key inside AI input bar
+        document.getElementById('ai-chat-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendAiMessage();
+            }
+        });
+
+        // direct message exchange simulator (Student side & Tutor side Sync)
+        function openTutorChat() {
+            goToMobileScreen('screen-mobile-tutor-chat');
+            setTimeout(() => {
+                const box = document.getElementById('tutor-chat-messages');
+                box.scrollTop = box.scrollHeight;
+            }, 100);
+        }
+
+        function sendTutorChatMessage() {
+            const input = document.getElementById('tutor-chat-input');
+            const studentContainer = document.getElementById('tutor-chat-messages');
+            const tutorContainer = document.getElementById('tutor-panel-chat-messages');
+            const text = input.value.trim();
+            if (text === '') return;
+
+            input.value = '';
+
+            // Append on Student View
+            const bubbleStudent = document.createElement('div');
+            bubbleStudent.className = "flex justify-end gap-2";
+            bubbleStudent.innerHTML = `
+                <div class="bg-agora-green text-white p-2.5 rounded-xl rounded-tr-none shadow-sm text-[11px] max-w-[80%] leading-relaxed">
+                    ${text}
+                </div>
+            `;
+            studentContainer.appendChild(bubbleStudent);
+            studentContainer.scrollTop = studentContainer.scrollHeight;
+
+            // Automatically open and append on Specialist Panel view
+            const chatBox = document.getElementById('tutor-chat-box');
+            chatBox.classList.remove('hidden');
+
+            const bubbleTutorPanel = document.createElement('div');
+            bubbleTutorPanel.className = "text-left";
+            bubbleTutorPanel.innerHTML = `
+                <p class="text-[9px] text-blue-400 font-bold">${activeStudent.name}:</p>
+                <p class="bg-slate-800 text-slate-100 p-2 rounded-lg mt-0.5 inline-block max-w-[90%]">${text}</p>
+            `;
+            tutorContainer.appendChild(bubbleTutorPanel);
+            tutorContainer.scrollTop = tutorContainer.scrollHeight;
+
+            triggerToast("Canal Activo", "Mensaje enviado a la bandeja de convivencia.", "info");
+        }
+
+        // Tutor sends message from dashboard panel to student smartphone simulator
+        function sendTutorPanelChatMessage() {
+            const input = document.getElementById('tutor-panel-chat-input');
+            const tutorContainer = document.getElementById('tutor-panel-chat-messages');
+            const studentContainer = document.getElementById('tutor-chat-messages');
+            const text = input.value.trim();
+            if (text === '') return;
+
+            input.value = '';
+
+            // Append on specialist dashboard chat history
+            const bubbleTutorPanel = document.createElement('div');
+            bubbleTutorPanel.className = "text-right";
+            bubbleTutorPanel.innerHTML = `
+                <p class="text-[9px] text-emerald-400 font-bold">Tutor (Tú):</p>
+                <p class="bg-emerald-950 text-emerald-100 p-2 rounded-lg mt-0.5 inline-block max-w-[90%]">${text}</p>
+            `;
+            tutorContainer.appendChild(bubbleTutorPanel);
+            tutorContainer.scrollTop = tutorContainer.scrollHeight;
+
+            // Sync down instantly to Student mobile viewport screen
+            const bubbleStudent = document.createElement('div');
+            bubbleStudent.className = "flex gap-2";
+            bubbleStudent.innerHTML = `
+                <div class="w-6 h-6 shrink-0 bg-green-100 rounded-full flex items-center justify-center text-xs">👩‍🏫</div>
+                <div class="bg-white p-2.5 rounded-xl rounded-tl-none shadow-sm text-[11px] text-slate-800 max-w-[80%] leading-relaxed">
+                    ${text}
+                </div>
+            `;
+            studentContainer.appendChild(bubbleStudent);
+            studentContainer.scrollTop = studentContainer.scrollHeight;
+
+            triggerToast("Mensaje Recibido", "Has recibido una respuesta oficial de tu especialista escolar.", "warning");
+        }
+
+        function startTutorDirectChatWith(id, studentName) {
+            currentActiveTutorChatId = id;
+            document.getElementById('tutor-chat-title').innerText = `Chat con ${studentName} (${id})`;
+            document.getElementById('tutor-chat-box').classList.remove('hidden');
+            openTutorChat();
+        }
+
+        // Close dashboard Chat integration
+        function closeTutorDirectChat() {
+            document.getElementById('tutor-chat-box').classList.add('hidden');
+        }
+
+        // Handle Enter key inside direct chat inputs
+        document.getElementById('tutor-chat-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendTutorChatMessage();
+            }
+        });
+        document.getElementById('tutor-panel-chat-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendTutorPanelChatMessage();
+            }
+        });
+
+        // Apps Script integration modal triggers
+        function openGasModal() {
+            document.getElementById('gas-modal').classList.remove('hidden');
+        }
+
+        function closeGasModal() {
+            document.getElementById('gas-modal').classList.add('hidden');
+        }
+
+        function copyGasScript() {
+            const block = document.getElementById('gas-script-block').innerText;
+            
+            // Standard backward compatible copy action
+            const textarea = document.createElement('textarea');
+            textarea.value = block;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            triggerToast("Copiado al portapapeles", "Pega este script en tu Apps Script de Google Drive.", "success");
+        }
+    </script>
+</body>
+</html>
